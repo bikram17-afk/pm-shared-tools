@@ -1,0 +1,13 @@
+# Personal data: never commit these
+*LinkedInDataExport*
+*.zip
+messages.csv
+Job Applications.csv
+*-backup.json
+candidate-market-fit-*.md
+candidate-market-fit-*.html
+.DS_Store
+node_modules/
+
+# Synthetic test fixture (fictional data)
+!tests/fixture-export.zip.zip
