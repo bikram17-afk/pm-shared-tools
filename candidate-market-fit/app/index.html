@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Candidate-Market Fit</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --ink: #1d2433; --muted: #5d6675; --line: #dfe3ea; --bg: #f7f8fa; --card: #fff;
+    --accent: #2f5bd3; --accent-soft: #e8eefc; --good: #1f7a4d; --warn: #a15c00; --bad: #b3261e;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.45; }
+  header { background: var(--card); border-bottom: 1px solid var(--line); padding: 14px 24px; display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; }
+  header .sub { color: var(--muted); font-size: 13px; }
+  header .spacer { flex: 1; }
+  nav { display: flex; gap: 4px; padding: 0 24px; background: var(--card); border-bottom: 1px solid var(--line); overflow-x: auto; }
+  nav button { border: 0; background: none; padding: 12px 14px; font: inherit; color: var(--muted); border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap; }
+  nav button.on { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+  main { max-width: 1180px; margin: 0 auto; padding: 24px; }
+  section { display: none; }
+  section.on { display: block; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; }
+  .card h2 { font-size: 16px; margin: 0 0 4px; }
+  .card p.help { color: var(--muted); margin: 0 0 12px; font-size: 14px; }
+  label.q { display: block; font-weight: 600; margin: 14px 0 2px; }
+  label.q span { display: block; font-weight: 400; color: var(--muted); font-size: 13px; }
+  textarea, input[type=text], input[type=date], select { width: 100%; font: inherit; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  textarea { min-height: 70px; resize: vertical; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .03em; color: var(--muted); font-weight: 600; }
+  td input, td select, td textarea { padding: 4px 6px; font-size: 13px; }
+  td textarea { min-height: 44px; }
+  .btn { display: inline-block; border: 1px solid var(--line); background: #fff; color: var(--ink); padding: 7px 12px; border-radius: 6px; font: inherit; font-size: 14px; cursor: pointer; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn.small { padding: 3px 8px; font-size: 12px; }
+  .btn.link { border: 0; background: none; color: var(--accent); padding: 0; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid2 { grid-template-columns: 1fr; } }
+  .pill { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--accent-soft); color: var(--accent); }
+  .pill.High { background: #e3f4ea; color: var(--good); }
+  .pill.Medium { background: #fdf1df; color: var(--warn); }
+  .pill.Low { background: #fbe5e3; color: var(--bad); }
+  .lint { font-size: 13px; margin-top: 6px; }
+  .lint.ok { color: var(--good); }
+  .lint.warn { color: var(--warn); }
+  .muted { color: var(--muted); }
+  .preview { font-size: 13px; color: var(--muted); max-width: 420px; }
+  .stat { display: inline-block; margin-right: 22px; }
+  .stat b { display: block; font-size: 22px; }
+  .doc { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 32px 40px; }
+  .doc table { margin: 8px 0 18px; }
+  .doc h1 { font-size: 24px; } .doc h2 { font-size: 18px; margin-top: 28px; } .doc h3 { font-size: 15px; }
+  .banner { background: #fffbea; border: 1px solid #f1e2a6; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 18px; }
+  .scroll { overflow-x: auto; }
+  input[type=range] { width: 140px; vertical-align: middle; }
+  @media print { header, nav, .noprint { display: none !important; } main { padding: 0; } section { display: none !important; } #doc { display: block !important; } .doc { border: 0; padding: 0; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Candidate-Market Fit</h1>
+    <div class="sub">A spear, not a net. Three steps to one specific sentence about the job you should go after.</div>
+  </div>
+  <div class="spacer"></div>
+  <div class="row noprint">
+    <button class="btn" id="saveBtn">Save backup</button>
+    <label class="btn">Load backup<input type="file" id="loadFile" accept=".json" hidden></label>
+    <button class="btn" id="sampleBtn">Load sample</button>
+    <button class="btn" id="resetBtn">Start over</button>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-tab="s1" class="on">1. Brain dump</button>
+  <button data-tab="s2">2. Market data</button>
+  <button data-tab="s3">3. Convergence</button>
+  <button data-tab="doc">Document</button>
+</nav>
+<main>
+  <div class="banner noprint">Everything stays in this browser. Files you add are read on your machine and never uploaded. Use <b>Save backup</b> to keep your work or move it to another computer.</div>
+
+  <!-- STEP 1 -->
+  <section id="s1" class="on">
+    <div class="card">
+      <h2>Step 1: Brain dump</h2>
+      <p class="help">Answer from your own experience before you look at any recruiter data, so the two don't influence each other. Short, honest notes beat polished prose.</p>
+      <label class="q">Your name<span>Used as the document title.</span></label>
+      <input type="text" id="name" placeholder="Your name">
+      <div id="questions"></div>
+    </div>
+    <div class="card">
+      <h2>Top archetypes</h2>
+      <p class="help">Name the two to four kinds of role you could go after. You will tag every recruiter conversation and interview process with one of these in Step 2.</p>
+      <table><thead><tr><th style="width:32%">Archetype</th><th>What it looks like</th><th style="width:60px"></th></tr></thead><tbody id="archRows"></tbody></table>
+      <div class="row" style="margin-top:10px"><button class="btn" id="addArch">Add archetype</button></div>
+    </div>
+    <div class="card">
+      <h2>Draft statements</h2>
+      <p class="help">One sentence each. Pattern: <i>a [level] [role] role [doing what] at a [company type and stage]</i>. Leave one blank if you only have one channel.</p>
+      <label class="q">Inbound<span>What recruiters and search firms should find you for.</span></label>
+      <textarea id="inbound" placeholder="A director or senior director of product role leading the core product experience at a Series D to F company."></textarea>
+      <div class="lint" id="inboundLint"></div>
+      <label class="q">Outbound<span>What you will go after yourself, through introductions and direct outreach.</span></label>
+      <textarea id="outbound" placeholder="A hands-on senior IC product role building zero-to-one products at an AI-native growth-stage company."></textarea>
+      <div class="lint" id="outboundLint"></div>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="s2">
+    <div class="card">
+      <h2>Step 2: What the market says</h2>
+      <p class="help">Bring in every recruiter approach and interview process from the last few years, then see where you actually get pulled and how far you get.</p>
+      <div class="grid2">
+        <div>
+          <label class="q">LinkedIn data export<span>Settings → Data privacy → Get a copy of your data. Add the zip, or just messages.csv.</span></label>
+          <input type="file" id="liFile" accept=".zip,.csv">
+          <div class="lint" id="liStatus"></div>
+        </div>
+        <div>
+          <label class="q">Your name as it appears in LinkedIn messages<span>Detected from the export; change it if it's wrong.</span></label>
+          <input type="text" id="selfName">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>LinkedIn conversations</h2>
+      <p class="help">Likely recruiter approaches are flagged automatically from the first message; the guesses for level, company and role are rough. Tag each real pitch with an archetype, and turn any that became an interview into a process.</p>
+      <div class="row" style="margin-bottom:10px">
+        <label><input type="checkbox" id="fRec" checked> Likely recruiter only</label>
+        <label><input type="checkbox" id="fIn" checked> Inbound only</label>
+        <select id="fWin" style="width:auto"><option value="48">Last 4 years</option><option value="24">Last 2 years</option><option value="12">Last 12 months</option><option value="0">All time</option></select>
+        <input type="text" id="fText" placeholder="Search" style="width:200px">
+        <span class="muted" id="convCount"></span>
+      </div>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>From</th><th>Level</th><th>Company / role guess</th><th>First message</th><th>Archetype</th><th></th></tr></thead><tbody id="convRows"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="moreConv">Show more</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Email and other outreach</h2>
+      <p class="help">Email isn't in the LinkedIn export. Run the included Claude skill against your inbox (see the README) and paste the JSON it returns, or paste CSV with columns <code>company, role, date, source, channel, stage, outcome, archetype</code>. Stage is 1 to 5 (see below).</p>
+      <textarea id="importBox" placeholder='{"processes":[{"company":"Acme","role":"Director of Product","date":"2025-03","source":"search firm","channel":"inbound","stage":4,"outcome":"declined after final"}]}'></textarea>
+      <div class="row" style="margin-top:8px"><button class="btn primary" id="importBtn">Import</button><span class="lint" id="importStatus"></span></div>
+    </div>
+
+    <div class="card">
+      <h2>Interview processes</h2>
+      <p class="help">Stage reached: 1 recruiter conversation, 2 first interviews, 3 mid-loop, 4 final round, 5 offer. Channel is inbound when they approached you, outbound when you went to them.</p>
+      <div class="scroll"><table><thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Source</th><th>Channel</th><th>Stage</th><th>Outcome</th><th>Archetype</th><th></th></tr></thead><tbody id="procRows"></tbody></table></div>
+      <div class="row" style="margin-top:10px"><button class="btn" id="addProc">Add process</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Affinity by archetype</h2>
+      <p class="help">Affinity = 100 × weighted mix of offer rate, share reaching a final round or offer, and average stage ÷ 5. Offers often reflect easier interview formats, so turn the offer weight down if that's true for you.</p>
+      <div class="row" style="margin-bottom:10px">
+        <span>Offer <input type="range" id="wOffer" min="0" max="1" step="0.05"> <span id="wOfferV"></span></span>
+        <span>Final round <input type="range" id="wFinal" min="0" max="1" step="0.05"> <span id="wFinalV"></span></span>
+        <span>Depth <input type="range" id="wDepth" min="0" max="1" step="0.05"> <span id="wDepthV"></span></span>
+      </div>
+      <div id="totals" style="margin-bottom:12px"></div>
+      <div class="scroll"><table><thead><tr><th>Archetype</th><th>Processes</th><th>Finals+</th><th>Offers</th><th>Avg stage</th><th>Affinity: 4 yrs</th><th>2 yrs</th><th>12 mo</th><th>Signal</th></tr></thead><tbody id="scoreRows"></tbody></table></div>
+      <p class="muted" id="pitchMix" style="margin-top:10px"></p>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="s3">
+    <div class="card">
+      <h2>Step 3: Convergence</h2>
+      <p class="help">Rank the archetypes by where you want to go, now that you can see the recruiter signal next to them. Decide which channel each one runs on: inbound means your profile has to attract it; outbound means you go after it yourself.</p>
+      <div class="scroll"><table><thead><tr><th style="width:56px">Rank</th><th>Archetype</th><th>Examples</th><th>Recruiter signal</th><th>Inbound or outbound, and why</th><th>Reasons not to</th></tr></thead><tbody id="convRows3"></tbody></table></div>
+    </div>
+    <div class="card">
+      <h2>Delta between aspiration and market</h2>
+      <p class="help">Where does what you want (Step 1) differ from what the market pulls you toward (Step 2)? <span id="deltaHints"></span></p>
+      <textarea id="notes" style="min-height:110px"></textarea>
+    </div>
+    <div class="card">
+      <h2>Final candidate-market fit statement</h2>
+      <p class="help">One specific sentence. If you run two channels, keep the inbound and outbound statements in Step 1 and use this for the one you lead with.</p>
+      <textarea id="statement"></textarea>
+      <div class="lint" id="statementLint"></div>
+    </div>
+  </section>
+
+  <!-- DOCUMENT -->
+  <section id="doc">
+    <div class="row noprint" style="margin-bottom:14px">
+      <button class="btn primary" id="copyRich">Copy for Google Docs</button>
+      <button class="btn" id="dlMd">Download Markdown</button>
+      <button class="btn" id="dlHtml">Download HTML</button>
+      <button class="btn" id="printBtn">Print or save as PDF</button>
+      <span class="lint" id="copyStatus"></span>
+    </div>
+    <div class="doc" id="docBody"></div>
+  </section>
+</main>
+
+<script src="cmf-core.js"></script>
+<script>
+(function () {
+  'use strict';
+  const C = window.CMF;
+  const KEY = 'cmf-kit-state-v1';
+  let state = load() || C.emptyState();
+  let convLimit = 100;
+  const $ = id => document.getElementById(id);
+
+  function load() { try { const s = localStorage.getItem(KEY); return s ? JSON.parse(s) : null; } catch (e) { return null; } }
+  let saveTimer;
+  function save() { clearTimeout(saveTimer); saveTimer = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage full or blocked: the backup button still works */ } }, 300); }
+  function h(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  // ---------- tabs ----------
+  $('tabs').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === b.dataset.tab));
+    renderAll();
+  });
+
+  // ---------- step 1 ----------
+  function renderQuestions() {
+    $('questions').innerHTML = C.QUESTIONS.map(q =>
+      `<label class="q" for="q_${q.id}">${h(q.label)}<span>${h(q.hint)}</span></label><textarea id="q_${q.id}" data-q="${q.id}">${h(state.step1.answers[q.id] || '')}</textarea>`).join('');
+  }
+  $('questions').addEventListener('input', e => { if (e.target.dataset.q) { state.step1.answers[e.target.dataset.q] = e.target.value; save(); } });
+  $('name').addEventListener('input', e => { state.name = e.target.value; save(); });
+
+  function lint(text) {
+    const t = (text || '').trim();
+    if (!t) return ['', ''];
+    const issues = [];
+    const sentences = t.split(/[.!?](\s|$)/).filter(s => s && s.trim().length > 3).length;
+    const words = t.split(/\s+/).length;
+    if (sentences > 1) issues.push('make it one sentence');
+    if (words > 35) issues.push(`cut to under 35 words (now ${words})`);
+    if ((t.match(/\bor\b/g) || []).length > 2) issues.push('too many "or"s: pick');
+    if (!/\b(VP|director|head|lead|senior|principal|staff|IC|manager|chief|group)\b/i.test(t)) issues.push('name a level');
+    if (!/\b(series|seed|startup|growth|late-stage|public|big tech|scale-up|enterprise|company|stage)\b/i.test(t)) issues.push('name a company type or stage');
+    return issues.length ? ['warn', 'Spear check: ' + issues.join('; ') + '.'] : ['ok', 'Spear check: specific enough.'];
+  }
+  function showLint(id, text) { const [cls, msg] = lint(text); const el = $(id); el.className = 'lint ' + cls; el.textContent = msg; }
+  ['inbound', 'outbound'].forEach(k => $(k).addEventListener('input', e => { state.step1[k] = e.target.value; showLint(k + 'Lint', e.target.value); save(); }));
+
+  function renderArch() {
+    $('archRows').innerHTML = state.archetypes.map(a =>
+      `<tr data-id="${a.id}"><td><input type="text" data-f="name" value="${h(a.name)}" placeholder="e.g. Growth leader, late-stage"></td><td><input type="text" data-f="desc" value="${h(a.desc)}" placeholder="Level, scope, company type"></td><td><button class="btn small" data-del>Remove</button></td></tr>`).join('') ||
+      '<tr><td colspan="3" class="muted">No archetypes yet.</td></tr>';
+  }
+  $('archRows').addEventListener('input', e => {
+    const tr = e.target.closest('tr'); const a = state.archetypes.find(x => x.id === tr.dataset.id);
+    if (a && e.target.dataset.f) { a[e.target.dataset.f] = e.target.value; save(); }
+  });
+  $('archRows').addEventListener('click', e => {
+    if (!e.target.hasAttribute('data-del')) return;
+    const id = e.target.closest('tr').dataset.id;
+    state.archetypes = state.archetypes.filter(x => x.id !== id);
+    state.step3.rows = state.step3.rows.filter(r => r.archetype !== id);
+    save(); renderArch();
+  });
+  $('addArch').addEventListener('click', () => {
+    if (state.archetypes.length >= 6) return;
+    state.archetypes.push({ id: C.uid(), name: '', desc: '' }); save(); renderArch();
+  });
+
+  function archOptions(sel) {
+    return '<option value="">—</option>' + state.archetypes.map(a => `<option value="${a.id}" ${a.id === sel ? 'selected' : ''}>${h(a.name || 'Untitled')}</option>`).join('');
+  }
+
+  // ---------- step 2: LinkedIn ----------
+  $('liFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const st = $('liStatus'); st.className = 'lint'; st.textContent = 'Reading…';
+    try {
+      let msgCsv = null, appCsv = null;
+      if (/\.zip$/i.test(f.name)) {
+        const files = await C.readZip(await f.arrayBuffer());
+        msgCsv = C.findFile(files, /(^|\/)messages\.csv$/i);
+        appCsv = C.findFile(files, /Job Applications\.csv$/i);
+      } else {
+        const text = await f.text();
+        if (/Application Date/.test(text.slice(0, 300))) appCsv = text; else msgCsv = text;
+      }
+      let msg = [];
+      if (msgCsv) {
+        const prev = new Map(state.step2.conversations.map(c => [c.id, c]));
+        const r = C.analyzeLinkedInMessages(msgCsv, state.step2.selfName);
+        state.step2.selfName = r.selfName;
+        state.step2.conversations = r.conversations.map(c => {
+          const old = prev.get(c.id);
+          return old && old.date === c.date ? Object.assign(c, { archetype: old.archetype, likelyRecruiter: old.likelyRecruiter, level: old.level, company: old.company, role: old.role }) : c;
+        });
+        msg.push(`${r.totalMessages} messages in ${r.conversations.length} conversations; ${(n => n + (n === 1 ? ' looks' : ' look'))(r.conversations.filter(c => c.likelyRecruiter && c.inbound).length)} like recruiter approaches`);
+      }
+      if (appCsv) { state.step2.applications = C.analyzeJobApplications(appCsv); msg.push(`${state.step2.applications.length} job applications`); }
+      if (!msg.length) throw new Error('No messages.csv or Job Applications.csv found in that file.');
+      st.className = 'lint ok'; st.textContent = msg.join('. ') + '.';
+      save(); renderStep2();
+    } catch (err) { st.className = 'lint warn'; st.textContent = err.message; }
+  });
+  $('selfName').addEventListener('change', e => { state.step2.selfName = e.target.value; save(); });
+
+  function filteredConvs() {
+    const rec = $('fRec').checked, inb = $('fIn').checked, win = +$('fWin').value, q = $('fText').value.toLowerCase();
+    return state.step2.conversations.filter(c =>
+      (!rec || c.likelyRecruiter) && (!inb || c.inbound) && C.inWindow(c.date, win) &&
+      (!q || (c.other + ' ' + c.preview + ' ' + c.company + ' ' + c.role + ' ' + c.subject).toLowerCase().includes(q)));
+  }
+  function renderConvs() {
+    const list = filteredConvs();
+    $('convCount').textContent = `${list.length} shown`;
+    const levels = C.LEVELS.map(l => l[0]).concat(['Other']);
+    $('convRows').innerHTML = list.slice(0, convLimit).map(c => `<tr data-id="${h(c.id)}">
+      <td>${h(c.date)}</td>
+      <td>${h(c.other)}${c.inbound ? '' : ' <span class="pill">you wrote first</span>'}${c.ai ? ' <span class="pill">AI</span>' : ''}</td>
+      <td><select data-f="level">${levels.map(l => `<option ${l === c.level ? 'selected' : ''}>${h(l)}</option>`).join('')}</select></td>
+      <td><input type="text" data-f="company" value="${h(c.company)}" placeholder="Company"><input type="text" data-f="role" value="${h(c.role)}" placeholder="Role" style="margin-top:3px"></td>
+      <td class="preview">${h(c.subject ? c.subject + ' — ' : '')}${h(c.preview)}</td>
+      <td><select data-f="archetype">${archOptions(c.archetype)}</select><label class="muted" style="font-size:12px;display:block;margin-top:3px"><input type="checkbox" data-f="likelyRecruiter" ${c.likelyRecruiter ? 'checked' : ''}> recruiter pitch</label></td>
+      <td><button class="btn small" data-proc>+ Process</button></td></tr>`).join('') ||
+      `<tr><td colspan="7" class="muted">${state.step2.conversations.length ? 'Nothing matches these filters.' : 'Add your LinkedIn export above.'}</td></tr>`;
+    $('moreConv').style.display = list.length > convLimit ? '' : 'none';
+  }
+  ['fRec', 'fIn', 'fWin', 'fText'].forEach(id => $(id).addEventListener('input', () => { convLimit = 100; renderConvs(); }));
+  $('moreConv').addEventListener('click', () => { convLimit += 100; renderConvs(); });
+  $('convRows').addEventListener('change', e => {
+    const tr = e.target.closest('tr'); const c = state.step2.conversations.find(x => x.id === tr.dataset.id); const f = e.target.dataset.f;
+    if (!c || !f) return;
+    c[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+    save(); renderScores();
+  });
+  $('convRows').addEventListener('click', e => {
+    if (!e.target.hasAttribute('data-proc')) return;
+    const c = state.step2.conversations.find(x => x.id === e.target.closest('tr').dataset.id);
+    state.step2.processes.push({ id: C.uid(), company: c.company || c.other, role: c.role, date: c.date.slice(0, 7), source: 'LinkedIn', channel: c.inbound ? 'inbound' : 'outbound', stage: c.mentionsInterview ? 2 : 1, outcome: '', archetype: c.archetype || '', notes: '' });
+    e.target.textContent = 'Added'; e.target.disabled = true;
+    save(); renderProcs(); renderScores();
+  });
+
+  // ---------- step 2: import ----------
+  $('importBtn').addEventListener('click', () => {
+    const txt = $('importBox').value.trim(); const st = $('importStatus');
+    if (!txt) return;
+    try {
+      let data;
+      if (/^[\[{]/.test(txt)) data = JSON.parse(txt);
+      else data = C.parseCSV(txt).map(r => { const o = {}; Object.keys(r).forEach(k => { o[k.toLowerCase()] = r[k]; }); return o; });
+      const list = Array.isArray(data) ? data : (data.processes || []);
+      list.forEach(p => { // map archetype names to ids
+        if (p.archetype && !state.archetypes.find(a => a.id === p.archetype)) {
+          const m = state.archetypes.find(a => a.name && a.name.toLowerCase() === String(p.archetype).toLowerCase());
+          p.archetype = m ? m.id : '';
+        }
+      });
+      const n = C.importProcesses(state, list);
+      st.className = 'lint ok'; st.textContent = `Added ${n} processes (${list.length - n} skipped as duplicates or missing a company).`;
+      $('importBox').value = ''; save(); renderProcs(); renderScores();
+    } catch (err) { st.className = 'lint warn'; st.textContent = 'Could not read that: ' + err.message; }
+  });
+
+  // ---------- step 2: processes ----------
+  function renderProcs() {
+    const sorted = state.step2.processes.slice().sort((a, b) => (b.date > a.date ? 1 : -1));
+    $('procRows').innerHTML = sorted.map(p => `<tr data-id="${p.id}">
+      <td><input type="text" data-f="date" value="${h(p.date)}" placeholder="2025-03" style="width:90px"></td>
+      <td><input type="text" data-f="company" value="${h(p.company)}"></td>
+      <td><input type="text" data-f="role" value="${h(p.role)}"></td>
+      <td><input type="text" data-f="source" value="${h(p.source)}" placeholder="recruiter, referral…"></td>
+      <td><select data-f="channel"><option ${p.channel === 'inbound' ? 'selected' : ''}>inbound</option><option ${p.channel === 'outbound' ? 'selected' : ''}>outbound</option></select></td>
+      <td><select data-f="stage">${C.STAGES.map(s => `<option value="${s.v}" ${+p.stage === s.v ? 'selected' : ''}>${s.v} ${h(s.label)}</option>`).join('')}</select></td>
+      <td><input type="text" data-f="outcome" value="${h(p.outcome)}"></td>
+      <td><select data-f="archetype">${archOptions(p.archetype)}</select></td>
+      <td><button class="btn small" data-del>×</button></td></tr>`).join('') ||
+      '<tr><td colspan="9" class="muted">No processes yet. Add them from LinkedIn conversations, the import box, or by hand.</td></tr>';
+  }
+  $('procRows').addEventListener('change', e => {
+    const p = state.step2.processes.find(x => x.id === e.target.closest('tr').dataset.id); const f = e.target.dataset.f;
+    if (!p || !f) return;
+    p[f] = f === 'stage' ? +e.target.value : e.target.value; save(); renderScores();
+  });
+  $('procRows').addEventListener('click', e => {
+    if (!e.target.hasAttribute('data-del')) return;
+    const id = e.target.closest('tr').dataset.id;
+    state.step2.processes = state.step2.processes.filter(x => x.id !== id); save(); renderProcs(); renderScores();
+  });
+  $('addProc').addEventListener('click', () => {
+    state.step2.processes.push({ id: C.uid(), company: '', role: '', date: new Date().toISOString().slice(0, 7), source: '', channel: 'inbound', stage: 1, outcome: '', archetype: '', notes: '' });
+    save(); renderProcs();
+  });
+
+  // ---------- step 2: scores ----------
+  ['wOffer', 'wFinal', 'wDepth'].forEach(id => $(id).addEventListener('input', e => {
+    const k = { wOffer: 'offer', wFinal: 'final', wDepth: 'depth' }[id];
+    state.step2.weights[k] = +e.target.value; save(); renderScores();
+  }));
+  function renderScores() {
+    const w = state.step2.weights;
+    $('wOffer').value = w.offer; $('wFinal').value = w.final; $('wDepth').value = w.depth;
+    $('wOfferV').textContent = w.offer; $('wFinalV').textContent = w.final; $('wDepthV').textContent = w.depth;
+    const s4 = C.scoreArchetypes(state, 48), s2 = C.scoreArchetypes(state, 24), s1 = C.scoreArchetypes(state, 12);
+    const all = C.score(state.step2.processes.filter(p => C.inWindow(p.date, 48)), w);
+    $('totals').innerHTML = `<span class="stat"><b>${all.n}</b>processes (4 yrs)</span><span class="stat"><b>${all.finals}</b>final round or offer</span><span class="stat"><b>${all.offers}</b>offers</span><span class="stat"><b>${state.step2.conversations.filter(c => c.likelyRecruiter && c.inbound && C.inWindow(c.date, 48)).length}</b>recruiter pitches (4 yrs)</span>`;
+    $('scoreRows').innerHTML = s4.map((s, i) => {
+      const sig = C.signal(state, s.id);
+      return `<tr><td>${h(s.name || 'Untitled')}</td><td>${s.n}</td><td>${s.finals}</td><td>${s.offers}</td><td>${s.avgStage}</td><td><b>${s.n ? s.score : '–'}</b></td><td>${s2[i].n ? s2[i].score : '–'}</td><td>${s1[i].n ? s1[i].score : '–'}</td><td><span class="pill ${sig.level}">${sig.level}</span></td></tr>`;
+    }).join('') || '<tr><td colspan="9" class="muted">Add archetypes in Step 1.</td></tr>';
+    const mix = C.pitchMix(state.step2.conversations.filter(c => C.inWindow(c.date, 48)));
+    $('pitchMix').textContent = Object.keys(mix).length ? 'Recruiter pitches by level, last 4 years: ' + Object.entries(mix).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(' · ') : '';
+  }
+
+  function renderStep2() { $('selfName').value = state.step2.selfName || ''; renderConvs(); renderProcs(); renderScores(); }
+
+  // ---------- step 3 ----------
+  function syncRows() {
+    state.archetypes.forEach((a, i) => { if (!state.step3.rows.find(r => r.archetype === a.id)) state.step3.rows.push({ archetype: a.id, rank: i + 1, examples: '', channel: 'inbound', why: '', reasonsNot: '' }); });
+    state.step3.rows = state.step3.rows.filter(r => state.archetypes.find(a => a.id === r.archetype));
+    state.step3.rows.sort((a, b) => (+a.rank || 99) - (+b.rank || 99));
+  }
+  function renderStep3() {
+    syncRows();
+    $('convRows3').innerHTML = state.step3.rows.map(r => {
+      const a = state.archetypes.find(x => x.id === r.archetype); const sig = C.signal(state, r.archetype);
+      return `<tr data-a="${r.archetype}"><td><input type="text" data-f="rank" value="${h(r.rank)}"></td>
+        <td><b>${h(a.name || 'Untitled')}</b><div class="muted" style="font-size:12px">${h(a.desc)}</div></td>
+        <td><textarea data-f="examples" placeholder="Named companies">${h(r.examples)}</textarea></td>
+        <td><span class="pill ${sig.level}">${sig.level}</span><div class="muted" style="font-size:12px">${h(sig.text.replace(/^\w+: /, ''))}</div></td>
+        <td><select data-f="channel"><option ${r.channel === 'inbound' ? 'selected' : ''}>inbound</option><option ${r.channel === 'outbound' ? 'selected' : ''}>outbound</option></select><textarea data-f="why" placeholder="Why this channel">${h(r.why)}</textarea></td>
+        <td><textarea data-f="reasonsNot">${h(r.reasonsNot)}</textarea></td></tr>`;
+    }).join('') || '<tr><td colspan="6" class="muted">Add archetypes in Step 1.</td></tr>';
+    const hints = [];
+    state.step3.rows.forEach(r => {
+      const a = state.archetypes.find(x => x.id === r.archetype); const sig = C.signal(state, r.archetype);
+      if (+r.rank === 1 && sig.level === 'Low') hints.push(`your top pick, ${a.name}, has low recruiter signal, so it will have to be outbound`);
+      if (sig.level === 'High' && +r.rank > 2) hints.push(`${a.name} has high recruiter signal but you ranked it ${r.rank}`);
+    });
+    $('deltaHints').textContent = hints.length ? 'From your data: ' + hints.join('; ') + '.' : '';
+    $('notes').value = state.step3.notes || ''; $('statement').value = state.step3.statement || ''; showLint('statementLint', state.step3.statement);
+  }
+  $('convRows3').addEventListener('change', e => {
+    const r = state.step3.rows.find(x => x.archetype === e.target.closest('tr').dataset.a); const f = e.target.dataset.f;
+    if (!r || !f) return; r[f] = e.target.value; save(); if (f === 'rank') renderStep3();
+  });
+  $('notes').addEventListener('input', e => { state.step3.notes = e.target.value; save(); });
+  $('statement').addEventListener('input', e => { state.step3.statement = e.target.value; showLint('statementLint', e.target.value); save(); });
+
+  // ---------- document ----------
+  function mdToHtml(md) {
+    const lines = md.split('\n'); const out = []; let i = 0;
+    const inline = s => h(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/_(.+?)_/g, '<i>$1</i>');
+    while (i < lines.length) {
+      const l = lines[i];
+      if (/^\|/.test(l)) {
+        const rows = []; while (i < lines.length && /^\|/.test(lines[i])) { rows.push(lines[i]); i++; }
+        const cells = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+        out.push('<table><thead><tr>' + cells(rows[0]).map(c => `<th>${inline(c)}</th>`).join('') + '</tr></thead><tbody>' +
+          rows.slice(2).map(r => '<tr>' + cells(r).map(c => `<td>${inline(c)}</td>`).join('') + '</tr>').join('') + '</tbody></table>');
+        continue;
+      }
+      const m = l.match(/^(#{1,3}) (.*)/);
+      if (m) out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`);
+      else if (l === '---') out.push('<hr>');
+      else if (l.trim()) out.push(`<p>${inline(l)}</p>`);
+      i++;
+    }
+    return out.join('\n');
+  }
+  function renderDoc() { $('docBody').innerHTML = mdToHtml(C.buildDocMarkdown(state)); }
+  function download(name, text, type) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+  const fileBase = () => 'candidate-market-fit' + (state.name ? '-' + state.name.toLowerCase().replace(/[^a-z0-9]+/g, '-') : '');
+  $('dlMd').addEventListener('click', () => download(fileBase() + '.md', C.buildDocMarkdown(state), 'text/markdown'));
+  $('dlHtml').addEventListener('click', () => download(fileBase() + '.html', `<!DOCTYPE html><meta charset="utf-8"><title>Candidate-Market Fit</title><style>body{font-family:Arial,sans-serif;max-width:900px;margin:40px auto;line-height:1.45}table{border-collapse:collapse;width:100%}td,th{border:1px solid #ccc;padding:6px;text-align:left;vertical-align:top}</style>` + $('docBody').innerHTML, 'text/html'));
+  $('printBtn').addEventListener('click', () => window.print());
+  $('copyRich').addEventListener('click', async () => {
+    const st = $('copyStatus');
+    try {
+      const html = $('docBody').innerHTML.replace(/<table>/g, '<table border="1" style="border-collapse:collapse">');
+      await navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([C.buildDocMarkdown(state)], { type: 'text/plain' }) })]);
+      st.className = 'lint ok'; st.textContent = 'Copied. Paste into a Google Doc with formatting.';
+    } catch (err) {
+      const r = document.createRange(); r.selectNodeContents($('docBody')); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+      st.className = 'lint warn'; st.textContent = 'Selected the document. Press Ctrl+C or Cmd+C, then paste into Google Docs.';
+    }
+  });
+
+  // ---------- backup, sample, reset ----------
+  $('saveBtn').addEventListener('click', () => download(fileBase() + '-backup.json', JSON.stringify(state, null, 2), 'application/json'));
+  $('loadFile').addEventListener('change', async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { state = Object.assign(C.emptyState(), JSON.parse(await f.text())); save(); renderAll(); } catch (err) { alertless('That backup file could not be read.'); }
+  });
+  $('sampleBtn').addEventListener('click', async () => {
+    if (hasData() && !confirmless()) return;
+    try { const r = await fetch('../examples/sample-state.json'); state = Object.assign(C.emptyState(), await r.json()); save(); renderAll(); }
+    catch (err) { alertless('The sample loads when the app is served from the repo (see README). Opening the file directly blocks it in some browsers.'); }
+  });
+  $('resetBtn').addEventListener('click', () => {
+    if (hasData() && !confirmless()) return;
+    state = C.emptyState(); save(); renderAll();
+  });
+  function hasData() { return state.archetypes.length || state.step2.processes.length || Object.values(state.step1.answers).some(Boolean); }
+  // Two-click confirm instead of a blocking dialog.
+  let armed = 0;
+  function confirmless() { const now = Date.now(); if (now - armed < 4000) { armed = 0; return true; } armed = now; alertless('Click again within 4 seconds to replace your current work. Save a backup first if you want to keep it.'); return false; }
+  function alertless(msg) { const b = document.querySelector('.banner'); b.textContent = msg; b.style.background = '#fdecea'; setTimeout(() => { b.innerHTML = 'Everything stays in this browser. Files you add are read on your machine and never uploaded. Use <b>Save backup</b> to keep your work or move it to another computer.'; b.style.background = ''; }, 5000); }
+
+  function renderAll() {
+    $('name').value = state.name || '';
+    renderQuestions(); renderArch();
+    $('inbound').value = state.step1.inbound || ''; $('outbound').value = state.step1.outbound || '';
+    showLint('inboundLint', state.step1.inbound); showLint('outboundLint', state.step1.outbound);
+    renderStep2(); renderStep3(); renderDoc();
+  }
+  renderAll();
+})();
+</script>
+</body>
+</html>
