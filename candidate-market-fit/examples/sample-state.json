@@ -1,0 +1,344 @@
+{
+  "version": 1,
+  "name": "Alex Rivera (sample)",
+  "archetypes": [
+    {
+      "id": "a1",
+      "name": "Growth leader, late-stage",
+      "desc": "Director or Sr Director, growth and core experience, Series D+ or public"
+    },
+    {
+      "id": "a2",
+      "name": "Senior IC, AI-native startup",
+      "desc": "Hands-on zero-to-one product role at a growth-stage AI company"
+    },
+    {
+      "id": "a3",
+      "name": "VP of Product, Series B/C",
+      "desc": "First or second product leader at a product-led startup"
+    }
+  ],
+  "step1": {
+    "answers": {
+      "spike": "I go deep on a new area in two weeks and find the two or three levers that move the metric. Did it on a marketplace turnaround and a subscription launch.",
+      "energy": "Zero-to-one bets inside a growing company; coaching PMs on retention.",
+      "drains": "Slow consensus cultures where nothing ships without the founder's sign-off.",
+      "gaps": "Earning trust with skeptical cross-functional partners in the first 90 days.",
+      "environment": "Owners with agency, weekly shipping, a manager who backs bets.",
+      "stage": "Series D to F or public, growing 20%+.",
+      "domain": "Consumer marketplaces, subscriptions, AI agents.",
+      "level": "Director or Sr Director; hands-on IC only at an AI-native company.",
+      "constraints": "Bay Area, hybrid. No 100-hour-week cultures.",
+      "examples": "Fast-growing marketplaces and AI-native tools that keep reinventing themselves."
+    },
+    "inbound": "A director or senior director of product role leading growth and the core product experience at a Series D to F or public company.",
+    "outbound": "A hands-on senior IC product role building zero-to-one products at an AI-native growth-stage company."
+  },
+  "step2": {
+    "selfName": "Alex Rivera",
+    "conversations": [
+      {
+        "id": "c0",
+        "other": "Sample sender 1",
+        "inbound": true,
+        "date": "2026-01-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a VP of Product role at a Series C fintech. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "VP",
+        "ai": false,
+        "company": "",
+        "role": "VP of Product role at a Series C fintech",
+        "mentionsInterview": false,
+        "archetype": "a3"
+      },
+      {
+        "id": "c1",
+        "other": "Sample sender 2",
+        "inbound": true,
+        "date": "2026-02-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Director of Product, Growth at a public marketplace. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Director",
+        "ai": false,
+        "company": "",
+        "role": "Director of Product, Growth at a public marketplace",
+        "mentionsInterview": false,
+        "archetype": "a1"
+      },
+      {
+        "id": "c2",
+        "other": "Sample sender 3",
+        "inbound": true,
+        "date": "2026-03-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Senior Director, Core Experience. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Director",
+        "ai": false,
+        "company": "",
+        "role": "Senior Director, Core Experience",
+        "mentionsInterview": false,
+        "archetype": "a1"
+      },
+      {
+        "id": "c3",
+        "other": "Sample sender 4",
+        "inbound": true,
+        "date": "2025-04-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Head of Product, first PM hire. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Head of Product",
+        "ai": false,
+        "company": "",
+        "role": "Head of Product, first PM hire",
+        "mentionsInterview": false,
+        "archetype": "a3"
+      },
+      {
+        "id": "c4",
+        "other": "Sample sender 5",
+        "inbound": true,
+        "date": "2025-05-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Staff PM on an AI agents team. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Senior IC",
+        "ai": true,
+        "company": "",
+        "role": "Staff PM on an AI agents team",
+        "mentionsInterview": false,
+        "archetype": "a2"
+      },
+      {
+        "id": "c5",
+        "other": "Sample sender 6",
+        "inbound": true,
+        "date": "2025-06-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a VP Product, consumer subscription. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "VP",
+        "ai": false,
+        "company": "",
+        "role": "VP Product, consumer subscription",
+        "mentionsInterview": false,
+        "archetype": "a3"
+      },
+      {
+        "id": "c6",
+        "other": "Sample sender 7",
+        "inbound": true,
+        "date": "2024-07-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Director of Product, Engagement. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Director",
+        "ai": false,
+        "company": "",
+        "role": "Director of Product, Engagement",
+        "mentionsInterview": false,
+        "archetype": "a1"
+      },
+      {
+        "id": "c7",
+        "other": "Sample sender 8",
+        "inbound": true,
+        "date": "2024-08-15",
+        "subject": "Opportunity",
+        "preview": "Hi Alex, I'm reaching out about a Product role, details on a call. Your background looks like a strong fit. Open to a quick chat?",
+        "messages": 3,
+        "replied": true,
+        "likelyRecruiter": true,
+        "recruiterScore": 4,
+        "level": "Other",
+        "ai": false,
+        "company": "",
+        "role": "Product role, details on a call",
+        "mentionsInterview": false,
+        "archetype": ""
+      }
+    ],
+    "applications": [],
+    "processes": [
+      {
+        "id": "p0",
+        "company": "Northwind Payments",
+        "role": "Director of Product, Growth",
+        "date": "2026-09",
+        "source": "search firm",
+        "channel": "inbound",
+        "stage": 4,
+        "outcome": "Declined after final",
+        "archetype": "a1",
+        "notes": ""
+      },
+      {
+        "id": "p1",
+        "company": "Lumen Health",
+        "role": "Sr Director, Core Experience",
+        "date": "2026-05",
+        "source": "recruiter",
+        "channel": "inbound",
+        "stage": 2,
+        "outcome": "Rejected after HM screen",
+        "archetype": "a1",
+        "notes": ""
+      },
+      {
+        "id": "p2",
+        "company": "Brightline Marketplace",
+        "role": "Director of Product, Engagement",
+        "date": "2025-11",
+        "source": "recruiter",
+        "channel": "inbound",
+        "stage": 5,
+        "outcome": "Offer, declined",
+        "archetype": "a1",
+        "notes": ""
+      },
+      {
+        "id": "p3",
+        "company": "Orbit Labs",
+        "role": "Product Lead, Agents",
+        "date": "2025-07",
+        "source": "founder intro",
+        "channel": "outbound",
+        "stage": 4,
+        "outcome": "Rejected after final case",
+        "archetype": "a2",
+        "notes": ""
+      },
+      {
+        "id": "p4",
+        "company": "Tessellate AI",
+        "role": "Senior PM, Platform",
+        "date": "2025-03",
+        "source": "referral",
+        "channel": "outbound",
+        "stage": 1,
+        "outcome": "No fit on level",
+        "archetype": "a2",
+        "notes": ""
+      },
+      {
+        "id": "p5",
+        "company": "Cascade Commerce",
+        "role": "VP of Product",
+        "date": "2024-12",
+        "source": "recruiter",
+        "channel": "inbound",
+        "stage": 4,
+        "outcome": "Rejected after final",
+        "archetype": "a3",
+        "notes": ""
+      },
+      {
+        "id": "p6",
+        "company": "Harbor Apps",
+        "role": "VP of Product",
+        "date": "2024-08",
+        "source": "search firm",
+        "channel": "inbound",
+        "stage": 3,
+        "outcome": "Withdrew",
+        "archetype": "a3",
+        "notes": ""
+      },
+      {
+        "id": "p7",
+        "company": "Fieldstone",
+        "role": "Head of Product",
+        "date": "2024-02",
+        "source": "recruiter",
+        "channel": "inbound",
+        "stage": 2,
+        "outcome": "Rejected",
+        "archetype": "a3",
+        "notes": ""
+      },
+      {
+        "id": "p8",
+        "company": "Meridian Travel",
+        "role": "Director of Product, Growth",
+        "date": "2023-10",
+        "source": "applied",
+        "channel": "outbound",
+        "stage": 5,
+        "outcome": "Offer, accepted",
+        "archetype": "a1",
+        "notes": ""
+      },
+      {
+        "id": "p9",
+        "company": "Quill Data",
+        "role": "Group PM, Search",
+        "date": "2023-04",
+        "source": "recruiter",
+        "channel": "inbound",
+        "stage": 3,
+        "outcome": "Rejected after onsite",
+        "archetype": "a1",
+        "notes": ""
+      }
+    ],
+    "weights": {
+      "offer": 0.3,
+      "final": 0.4,
+      "depth": 0.3
+    }
+  },
+  "step3": {
+    "rows": [
+      {
+        "archetype": "a2",
+        "rank": 1,
+        "examples": "Orbit Labs, Tessellate AI",
+        "channel": "outbound",
+        "why": "Low recruiter signal; needs warm intros and work shown up front",
+        "reasonsNot": "Comp risk; very high bar on hands-on craft"
+      },
+      {
+        "archetype": "a1",
+        "rank": 2,
+        "examples": "Northwind, Brightline, Meridian",
+        "channel": "inbound",
+        "why": "Highest signal and the only archetype with offers; search firms source it",
+        "reasonsNot": "Few roles, and only worth it with a manager I trust"
+      },
+      {
+        "archetype": "a3",
+        "rank": 3,
+        "examples": "Cascade, Harbor",
+        "channel": "inbound",
+        "why": "Lots of pitches; take the calls but don't chase",
+        "reasonsNot": "Equity-heavy; I value startup equity near zero"
+      }
+    ],
+    "statement": "A director or senior director of product role leading growth and the core product experience at a Series D to F or public company.",
+    "notes": "I want the AI-native IC role most, but the market pulls me toward late-stage growth leadership. Run both: inbound profile for the growth role, outbound effort on AI-native companies."
+  }
+}
