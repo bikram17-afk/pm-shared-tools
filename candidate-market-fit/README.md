@@ -62,4 +62,4 @@ node tests/core.test.js
 
 ## License
 
-MIT. See `LICENSE`.
+MIT. See [LICENSE](../LICENSE).
