@@ -70,3 +70,7 @@ product-signal-triage/
     ├── sheet-schema.md         tracking sheet columns
     └── message-formats.md      email and Slack formats
 ```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
