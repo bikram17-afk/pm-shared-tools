@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Signal Triage: Setup</title>
+<style>
+  :root{
+    --ink:#14201b; --muted:#5d6b64; --line:#d9ded9; --paper:#f6f4ee; --card:#fffdf8;
+    --accent:#0f6b4f; --accent-ink:#ffffff; --soft:#e4efe9; --warn:#8a5a00; --warn-bg:#fbf1d9;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{--ink:#e9efe9;--muted:#9fb0a7;--line:#2c3a34;--paper:#101714;--card:#17211d;
+      --accent:#5fd0a5;--accent-ink:#0b1a14;--soft:#1e2e27;--warn:#f0c869;--warn-bg:#2e2716;}
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:760px;margin:0 auto;padding:28px 18px 64px}
+  header h1{font:600 26px/1.2 ui-serif,Georgia,"Times New Roman",serif;margin:0 0 4px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted)}
+  .steps{display:flex;gap:6px;margin:22px 0 18px;padding:0;list-style:none;flex-wrap:wrap}
+  .steps button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 12px 7px 8px;
+    border:1px solid var(--line);border-radius:999px;font-size:13.5px;color:var(--muted);background:var(--card)}
+  .steps button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .steps .n{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;
+    background:var(--soft);color:var(--ink);font-weight:600}
+  .steps .on{border-color:var(--accent);color:var(--ink)}
+  .steps .on .n,.steps .done .n{background:var(--accent);color:var(--accent-ink)}
+  section.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  section.card[hidden]{display:none}
+  h2{font:600 20px/1.25 ui-serif,Georgia,serif;margin:0 0 4px}
+  .lede{color:var(--muted);margin:0 0 18px}
+  label{display:block;font-weight:600;font-size:14.5px;margin:16px 0 5px}
+  .hint{font-weight:400;color:var(--muted);font-size:13.5px;display:block;margin-top:2px}
+  input[type=text],input[type=time],select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);
+    border-radius:9px;background:var(--paper);color:var(--ink);font:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:var(--accent)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  .choices{display:grid;gap:8px;margin-top:6px}
+  .choice{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:10px;
+    cursor:pointer;font-weight:400;margin:0}
+  .choice:has(input:checked){border-color:var(--accent);background:var(--soft)}
+  .choice input{margin-top:4px;accent-color:var(--accent)}
+  .choice b{display:block}
+  .choice span{color:var(--muted);font-size:13.5px}
+  .todo{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:8px}
+  .todo li{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--soft)}
+  .todo input{margin-top:4px;accent-color:var(--accent)}
+  .todo small{display:block;color:var(--muted)}
+  .note{background:var(--warn-bg);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:14px}
+  .nav{display:flex;justify-content:space-between;margin-top:22px;gap:10px}
+  .btn{all:unset;cursor:pointer;padding:10px 18px;border-radius:9px;border:1px solid var(--line);font-weight:600;font-size:15px}
+  .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto;
+    font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-word}
+  .lookup{margin-top:18px;padding:14px;border:1px dashed var(--line);border-radius:12px}
+  .lookup p{margin:4px 0 10px;color:var(--muted);font-size:14.5px}
+  .lookup .btn{display:inline-block;margin-top:12px;font-size:14px;padding:8px 14px}
+  .lookup .btn[aria-disabled=true]{opacity:.5;pointer-events:none}
+  .combo{position:relative}
+  #matches{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;
+    background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.14);max-height:300px;overflow:auto}
+  #matches li{padding:8px 10px;border-radius:7px;cursor:pointer}
+  #matches li[aria-selected=true],#matches li:hover{background:var(--soft)}
+  #matches b{display:block;font-weight:600}
+  #matches span{color:var(--muted);font-size:13.5px}
+  .match{font-size:13.5px;color:var(--muted);margin-top:5px;min-height:1.2em}
+  .match.ok{color:var(--accent);font-weight:600}
+  .srcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+  .srcs label{margin:0;font-weight:400;font-size:14.5px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;display:flex;gap:7px;align-items:center}
+  .srcs label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+  .srcs input{accent-color:var(--accent)}
+  .err{color:#b3261e;font-size:13.5px;margin-top:4px;min-height:1em}
+  @media (prefers-color-scheme:dark){.err{color:#ff9d94}}
+  .copied{color:var(--accent);font-size:14px;margin-left:10px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Product Signal Triage: Setup</h1>
+    <p>Steps 1 and 2 get you a ranked list of product problems in about a minute. Everything after that is optional, and only worth doing if the results are useful.</p>
+  </header>
+
+  <ol class="steps" id="steps"></ol>
+
+  <!-- 1 -->
+  <section class="card" data-step="Company">
+    <h2>What to scan</h2>
+    <p class="lede">Four quick answers, with defaults. That is all you need to get your first results.</p>
+    <label for="company">Company or brand name</label>
+    <div class="combo">
+      <input type="text" id="company" placeholder="Start typing, then pick your company" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="matches">
+      <ul id="matches" role="listbox" aria-label="Company matches" hidden></ul>
+    </div>
+    <div class="match" id="match" role="status" aria-live="polite"></div>
+    <div class="err" id="e-company"></div>
+    <label for="domain">Company website <span class="hint">Recommended. Pins down which company you mean when names are similar.</span></label>
+    <input type="text" id="domain" placeholder="acme.com" inputmode="url" autocapitalize="none" spellcheck="false">
+    <div class="err" id="e-domain"></div>
+    <label for="product">Product <span class="hint">Which product of theirs: the app, the website, a specific service. Leave blank and the assistant picks the obvious one.</span></label>
+    <input type="text" id="product" placeholder="Acme mobile app">
+    <div class="row">
+      <div><label for="focus">What to run</label>
+        <select id="focus"><option value="bugs-and-requests" selected>Bugs and feature requests</option><option value="bugs-only">Bugs only</option><option value="requests-only">Feature requests only</option></select></div>
+      <div><label for="window">Look back</label>
+        <select id="window"><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option></select></div>
+    </div>
+    <label>Sources <span class="hint">Defaults for digital products are ticked. Add or remove.</span></label>
+    <div class="srcs" id="srcs">
+      <label><input type="checkbox" value="reddit" checked> Reddit</label>
+      <label><input type="checkbox" value="app-store" checked> App Store reviews</label>
+      <label><input type="checkbox" value="google-play"> Google Play reviews</label>
+      <label><input type="checkbox" value="x"> X</label>
+      <label><input type="checkbox" value="community-forum"> Community forum</label>
+      <label><input type="checkbox" value="review-sites"> Review sites</label>
+    </div>
+    <div class="err" id="e-srcs"></div>
+    <div class="lookup">
+      <b>If your company is not in the list</b>
+      <p>Small or new companies may not appear. Type the name and website yourself, and the assistant double-checks it during setup and shows you the closest matches to confirm.</p>
+      <div class="choices" role="radiogroup" aria-label="Fallback lookup source">
+        <label class="choice"><input type="radio" name="lookup" value="web-search" checked>
+          <div><b>Web search</b><span>Works for everyone.</span></div></label>
+        <label class="choice"><input type="radio" name="lookup" value="zoominfo">
+          <div><b>ZoomInfo</b><span>If your team has ZoomInfo connected to your assistant. Falls back to web search if not.</span></div></label>
+      </div>
+      <a id="peek" class="btn" target="_blank" rel="noopener" href="#" aria-disabled="true">Preview on Google</a>
+      <span class="hint" style="display:inline;margin-left:8px">Opens a search in a new tab so you can eyeball the spelling now.</span>
+    </div>
+  </section>
+
+  <!-- first scan -->
+  <section class="card" data-step="First scan" hidden>
+    <h2>Get your first results</h2>
+    <p class="lede">Paste this into your assistant now. It searches the last 7 days and shows the product problems stack-ranked and broken down by source. Nothing is saved or sent.</p>
+    <pre id="scan" tabindex="0"></pre>
+    <button class="btn primary" id="copyscan" type="button">Copy for assistant</button>
+    <span class="copied" id="copiedscan" role="status" aria-live="polite"></span>
+    <p class="hint" style="margin-top:12px">This prompt only points at the skill; the classification rules, ranking and output format come from the skill itself, so it must be installed in your assistant first.</p>
+    <div class="note">Useful? Come back and continue to tune the ranking and have it delivered. Not useful? Tell the assistant what was off; there is no need to set anything up.</div>
+  </section>
+
+  <!-- priority -->
+  <section class="card" data-step="Priority" hidden>
+    <h2>Refine the priority rule</h2>
+    <p class="lede">Optional. This decides what lands at the top of the stack rank. The defaults suit most teams; you can also just tell the assistant in plain words.</p>
+    <label for="wh">A blocking or repeated problem counts as…</label>
+    <select id="wh"><option value="2">2× a minor one</option><option value="3" selected>3× a minor one (default)</option><option value="5">5× a minor one</option></select>
+    <div class="row">
+      <div><label for="brec">Boost problems that keep coming back</label>
+        <select id="brec"><option value="0">No boost</option><option value="2" selected>Some (default)</option><option value="4">Strong</option></select></div>
+      <div><label for="brise">Boost problems that are growing</label>
+        <select id="brise"><option value="0">No boost</option><option value="2" selected>Some (default)</option><option value="4">Strong</option></select></div>
+    </div>
+    <label for="sources">Sources to weight higher <span class="hint">Optional. Where people talk about the product itself: a subreddit, community forum, app store reviews.</span></label>
+    <input type="text" id="sources" placeholder="r/acme, Acme community forum">
+    <label for="surfaces">Product areas that matter most <span class="hint">Optional, comma separated.</span></label>
+    <input type="text" id="surfaces" placeholder="search, checkout, order tracking, notifications">
+    <label for="notes">Anything else that should rank higher, lower, or be ignored? <span class="hint">Optional, plain words.</span></label>
+    <textarea id="notes" rows="2" placeholder="Rank anything about payments first. Ignore complaints about pricing."></textarea>
+  </section>
+
+  <!-- 2 -->
+  <section class="card" data-step="Mentions" hidden>
+    <h2>Make it recurring: where mentions come from</h2>
+    <p class="lede">For daily runs. An alert or digest email is the default; pick another if you don't have one.</p>
+    <div class="choices" role="radiogroup" aria-label="Mention source">
+      <label class="choice"><input type="radio" name="input" value="email" checked>
+        <div><b>An alert or digest email</b><span>Any social-listening or review tool that emails you mentions. The assistant reads it from your inbox.</span></div></label>
+      <label class="choice"><input type="radio" name="input" value="web-search">
+        <div><b>The assistant searches the web</b><span>No tool needed. It looks for recent public posts pairing your name with problem words.</span></div></label>
+      <label class="choice"><input type="radio" name="input" value="file">
+        <div><b>A file or paste</b><span>You export mentions (CSV, spreadsheet, text) and hand them to your assistant each run.</span></div></label>
+    </div>
+    <div id="in-email">
+      <label for="subject">Phrase in the email's subject line <span class="hint">Copy a few words from a real one so the assistant can find it.</span></label>
+      <input type="text" id="subject" placeholder="Daily mentions digest">
+      <div class="err" id="e-subject"></div>
+      <div class="row">
+        <div><label for="extra">Extra words in the body <span class="hint">Optional</span></label>
+          <input type="text" id="extra" placeholder=""></div>
+        <div><label for="sender">Always from one sender? <span class="hint">Optional. Leave blank if teammates forward it.</span></label>
+          <input type="text" id="sender" placeholder=""></div>
+      </div>
+      <ul class="todo">
+        <li><input type="checkbox" id="c-mail"><label for="c-mail" style="margin:0;font-weight:400">My email is connected to your assistant
+          <small>The digest must land in (or be forwarded to) the inbox the assistant can read.</small></label></li>
+      </ul>
+    </div>
+    <div id="in-search" hidden>
+      <label for="terms">Problem words to search with your name <span class="hint">Comma separated</span></label>
+      <input type="text" id="terms" value="not working, broken, bug, issue, wish, please add">
+    </div>
+    <div id="in-file" hidden>
+      <div class="note">Each run, attach or paste your export. It needs at least the post text and a link; date, source and author help.</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" data-step="Folder" hidden>
+    <h2>Folder setup</h2>
+    <p class="lede">One folder holds your settings and the tracking log. The assistant creates the files; you choose where they live.</p>
+    <div class="choices" role="radiogroup" aria-label="Where to keep the log">
+      <label class="choice"><input type="radio" name="storage" value="google-sheet" checked>
+        <div><b>Google Sheet in a Drive folder</b><span>Best for teams: one live sheet everyone can open from the weekly email.</span></div></label>
+      <label class="choice"><input type="radio" name="storage" value="csv">
+        <div><b>CSV files in a local or shared folder</b><span>No Google account needed. Works on your computer, a network drive, or a synced folder (Dropbox, OneDrive, a git repo).</span></div></label>
+    </div>
+
+    <div id="st-sheet">
+      <label for="folder">Drive folder name</label>
+      <input type="text" id="folder" value="Product Signal Triage">
+      <label for="sheet">Already have a tracking sheet? <span class="hint">Optional. Paste its link and the assistant will adapt it. Leave blank to create a new one.</span></label>
+      <input type="text" id="sheet" placeholder="https://docs.google.com/spreadsheets/d/...">
+      <p style="margin:18px 0 0;font-weight:600">What the assistant will create in that folder</p>
+      <ul style="margin:6px 0 0;padding-left:20px;color:var(--muted)">
+        <li><b style="color:var(--ink)">signal-triage-config</b>: your settings, editable any time</li>
+        <li><b style="color:var(--ink)">Product Signal Log</b> sheet with three tabs: Mentions Log, Daily Summary, Weekly Rank</li>
+      </ul>
+      <ul class="todo">
+        <li><input type="checkbox" id="c-drive"><label for="c-drive" style="margin:0;font-weight:400">Google Drive is connected to your assistant
+          <small>Needed to create and update the folder and sheet.</small></label></li>
+        <li><input type="checkbox" id="c-share"><label for="c-share" style="margin:0;font-weight:400">I know who needs access to the sheet
+          <small>After setup, share the folder with the people who get the weekly email so the links open for them.</small></label></li>
+      </ul>
+    </div>
+
+    <div id="st-csv" hidden>
+      <label for="csvpath">Folder path <span class="hint">Where the files should live. Use a shared or synced folder if teammates need them.</span></label>
+      <input type="text" id="csvpath" placeholder="~/Documents/product-signal-triage" autocapitalize="none" spellcheck="false">
+      <div class="err" id="e-csvpath"></div>
+      <p style="margin:18px 0 0;font-weight:600">What the assistant will create in that folder</p>
+      <ul style="margin:6px 0 0;padding-left:20px;color:var(--muted)">
+        <li><b style="color:var(--ink)">signal-triage-config.txt</b>: your settings, editable any time</li>
+        <li><b style="color:var(--ink)">mentions-log.csv</b>: every mention, one row each</li>
+        <li><b style="color:var(--ink)">daily-summary.csv</b> and <b style="color:var(--ink)">weekly-rank.csv</b></li>
+      </ul>
+      <ul class="todo">
+        <li><input type="checkbox" id="c-fs"><label for="c-fs" style="margin:0;font-weight:400">My assistant can read and write files in this folder
+          <small>For a desktop or coding assistant, the folder must be one it has been given access to.</small></label></li>
+        <li><input type="checkbox" id="c-fsshare"><label for="c-fsshare" style="margin:0;font-weight:400">Teammates can reach the folder, if they need to
+          <small>The weekly email attaches the ranking, so recipients don't need folder access to read it.</small></label></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" data-step="Slack" hidden>
+    <h2>Slack setup</h2>
+    <p class="lede">Optional. The weekly stack rank and any urgent alerts get posted to one channel.</p>
+    <div class="choices" role="radiogroup" aria-label="Use Slack">
+      <label class="choice"><input type="radio" name="slack" value="yes" checked>
+        <div><b>Post to Slack</b><span>Email plus a channel post.</span></div></label>
+      <label class="choice"><input type="radio" name="slack" value="no">
+        <div><b>Email only</b><span>Skip Slack for now. You can turn it on later.</span></div></label>
+    </div>
+    <div id="slack-on">
+      <label for="channel">Channel <span class="hint">A dedicated channel keeps the weekly rank easy to find.</span></label>
+      <input type="text" id="channel" placeholder="#product-signal">
+      <div class="err" id="e-channel"></div>
+      <p style="margin:18px 0 0;font-weight:600">Do these once</p>
+      <ul class="todo">
+        <li><input type="checkbox" id="s1"><label for="s1" style="margin:0;font-weight:400">Connect Slack to your assistant
+          <small>Add the Slack integration in your AI assistant's connection settings and allow it to post messages. A workspace admin may need to approve it first.</small></label></li>
+        <li><input type="checkbox" id="s2"><label for="s2" style="margin:0;font-weight:400">Create the channel (or pick an existing one)
+          <small>In Slack: create a channel with the name above.</small></label></li>
+        <li><input type="checkbox" id="s3"><label for="s3" style="margin:0;font-weight:400">Make sure the poster is a member of it
+          <small>Posts go out as you or as a bot, depending on your integration. Whichever it is must be in the channel; for a private channel, invite it first.</small></label></li>
+        <li><input type="checkbox" id="s4"><label for="s4" style="margin:0;font-weight:400">Add the teammates who should see it
+          <small>The assistant will send one test post during setup, with your okay.</small></label></li>
+      </ul>
+      <div class="note">Not ready? Continue anyway. Until Slack is connected, the assistant gives you the Slack message as text to paste.</div>
+    </div>
+  </section>
+
+  <!-- tickets -->
+  <section class="card" data-step="Tickets" hidden>
+    <h2>Tickets</h2>
+    <p class="lede">Optional. Every product problem is logged as one ticket with priority set by severity. High severity ones are assigned by role; you choose the roles.</p>
+    <div class="choices" role="radiogroup" aria-label="Tracker">
+      <label class="choice"><input type="radio" name="tracker" value="none" checked>
+        <div><b>No tickets</b><span>Just the ranking and summaries.</span></div></label>
+      <label class="choice"><input type="radio" name="tracker" value="linear">
+        <div><b>Linear</b><span>One issue per problem.</span></div></label>
+      <label class="choice"><input type="radio" name="tracker" value="jira">
+        <div><b>Jira</b><span>One ticket per problem.</span></div></label>
+    </div>
+    <div id="tk-on" hidden>
+      <div class="row">
+        <div><label for="tproj">Project key or team</label>
+          <input type="text" id="tproj" placeholder="MOBILE" autocapitalize="characters" spellcheck="false">
+          <div class="err" id="e-tproj"></div></div>
+        <div><label for="tmin">Log tickets for</label>
+          <select id="tmin"><option value="all" selected>Every product problem (default)</option><option value="high-only">High severity only</option></select></div>
+      </div>
+      <label for="roles">Roles that can own tickets <span class="hint">Comma separated. Use your own names: PM, Eng lead, Designer, Support lead…</span></label>
+      <input type="text" id="roles" value="PM">
+      <div class="row">
+        <div><label for="rhigh">High severity is assigned to</label>
+          <select id="rhigh"></select></div>
+        <div><label for="rlow">Low severity is assigned to</label>
+          <select id="rlow"></select></div>
+      </div>
+      <label for="team">Team structure <span class="hint">One line per product area. A bare name is the High-severity role; add others as Role=person.</span></label>
+      <textarea id="team" rows="4" placeholder="search: maya@acme.com, Eng lead=lee@acme.com&#10;checkout: dev@acme.com&#10;notifications: priya@acme.com"></textarea>
+      <div class="err" id="e-team"></div>
+      <label for="tdef">Triage owner <span class="hint">Gets any High severity ticket whose area has nobody in that role.</span></label>
+      <input type="text" id="tdef" placeholder="triage-pm@acme.com" autocapitalize="none" spellcheck="false">
+      <div class="err" id="e-tdef"></div>
+      <ul class="todo">
+        <li><input type="checkbox" id="c-tracker"><label for="c-tracker" style="margin:0;font-weight:400">My tracker is connected to my assistant
+          <small>If not, you get an import-ready CSV of tickets instead.</small></label></li>
+      </ul>
+      <div class="note">The first batch of tickets is always shown to you for approval before anything is created or assigned.</div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card" data-step="Delivery" hidden>
+    <h2>Delivery and schedule</h2>
+    <p class="lede">Last step: who gets the results, and when. Leave email blank if you only want Slack.</p>
+    <label for="emails">Email recipients <span class="hint">Optional. Comma separated</span></label>
+    <textarea id="emails" rows="2" placeholder="you@company.com, pm@company.com"></textarea>
+    <div class="err" id="e-emails"></div>
+    <label>Between weekly summaries, alert when…</label>
+    <div class="choices" role="radiogroup" aria-label="Instant alerts">
+      <label class="choice"><input type="radio" name="instant" value="high-only" checked>
+        <div><b>A high-severity issue appears</b><span>Recommended. Quiet most days.</span></div></label>
+      <label class="choice"><input type="radio" name="instant" value="all-product">
+        <div><b>Any bug or feature request appears</b><span>More frequent.</span></div></label>
+      <label class="choice"><input type="radio" name="instant" value="none">
+        <div><b>Never</b><span>Weekly stack rank only.</span></div></label>
+    </div>
+    <div class="row">
+      <div><label for="day">Weekly stack rank day</label>
+        <select id="day"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+      <div><label for="time">Time</label><input type="time" id="time" value="09:00"></div>
+    </div>
+    <div class="row">
+      <div><label for="tz">Time zone</label><input type="text" id="tz"></div>
+      <div><label for="topn">Issues in the weekly rank</label>
+        <select id="topn"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="card" data-step="Finish" hidden>
+    <h2>Turn it on</h2>
+    <p class="lede">Copy the block, paste it into a chat with the product-signal-triage skill, and it does the rest: creates the folder and tracking log, checks each connection, and offers to schedule the runs.</p>
+    <pre id="out" tabindex="0"></pre>
+    <button class="btn primary" id="copy" type="button">Copy for assistant</button>
+    <button class="btn" id="dl" type="button" style="margin-left:8px">Download config</button>
+    <span class="copied" id="copied" role="status" aria-live="polite"></span>
+    <div class="note" id="pending" hidden></div>
+  </section>
+
+  <div class="nav">
+    <button class="btn" id="back" type="button">Back</button>
+    <button class="btn primary" id="next" type="button">Continue</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id)};
+  var cards=[].slice.call(document.querySelectorAll('section.card'));
+  var stepsEl=$('steps'), i=0, KEY='pst-wizard-v1';
+  var fields=['company','domain','product','window','surfaces','sources','notes','wh','focus','brec','brise','subject','extra','sender','terms','folder','sheet','csvpath','channel','tproj','tmin','team','tdef','roles','emails','day','time','tz','topn'];
+  var radios=['input','slack','instant','lookup','storage','tracker'];
+
+  function radio(n){var el=document.querySelector('input[name="'+n+'"]:checked');return el?el.value:''}
+  function v(id){return ($(id).value||'').trim()}
+  function srcs(){ return [].map.call(document.querySelectorAll('#srcs input:checked'),function(e){return e.value}); }
+
+  try{ $('tz').value=Intl.DateTimeFormat().resolvedOptions().timeZone||''; }catch(e){}
+
+  // restore draft (per-browser convenience only)
+  try{
+    var saved=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(saved){
+      fields.forEach(function(f){ if(saved[f]!=null && saved[f]!=='') $(f).value=saved[f]; });
+      radios.forEach(function(r){ var el=document.querySelector('input[name="'+r+'"][value="'+saved[r]+'"]'); if(el) el.checked=true; });
+    }
+  }catch(e){}
+  function save(){
+    try{
+      var o={}; fields.forEach(function(f){o[f]=$(f).value}); radios.forEach(function(r){o[r]=radio(r)});
+      localStorage.setItem(KEY,JSON.stringify(o));
+    }catch(e){}
+  }
+
+  cards.forEach(function(c,idx){
+    var li=document.createElement('li'), b=document.createElement('button');
+    b.type='button';
+    b.innerHTML='<span class="n">'+(idx+1)+'</span>'+c.getAttribute('data-step');
+    b.addEventListener('click',function(){ if(idx<=i || validateUpTo(idx)) go(idx); });
+    li.appendChild(b); stepsEl.appendChild(li);
+  });
+
+  function toggles(){
+    var inp=radio('input');
+    $('in-email').hidden=inp!=='email'; $('in-search').hidden=inp!=='web-search'; $('in-file').hidden=inp!=='file';
+    $('slack-on').hidden=radio('slack')!=='yes';
+    $('tk-on').hidden=radio('tracker')==='none';
+    $('st-sheet').hidden=radio('storage')!=='google-sheet'; $('st-csv').hidden=radio('storage')!=='csv';
+  }
+  document.addEventListener('change',function(e){ if(e.target && e.target.id==='roles') fillRoles(); toggles();save()});
+  function cleanDomain(){ return v('domain').toLowerCase().replace(/^https?:\/\//,'').replace(/^www\./,'').replace(/\/.*$/,''); }
+  function peek(){
+    var name=v('company'), a=$('peek');
+    a.setAttribute('aria-disabled',name?'false':'true');
+    a.href=name?'https://www.google.com/search?q='+encodeURIComponent(name+' '+cleanDomain()+' official site'):'#';
+  }
+  document.addEventListener('input',function(){save();peek()});
+
+  function setErr(id,msg){ $('e-'+id).textContent=msg||''; return !msg; }
+  function validate(idx){
+    var ok=true, name=cards[idx].getAttribute('data-step');
+    if(name==='Company'){
+      ok=setErr('company',v('company')?'':'Enter your company name.')&&ok;
+      ok=setErr('srcs',srcs().length?'':'Pick at least one source.')&&ok;
+      var d=cleanDomain();
+      ok=setErr('domain',(!d||/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d))?'':'That does not look like a website. Example: acme.com')&&ok;
+    }
+    if(name==='Mentions' && radio('input')==='email'){
+      ok=setErr('subject',v('subject')?'':'Add a phrase from the subject line so the assistant can find the email.')&&ok;
+    }
+    if(name==='Folder' && radio('storage')==='csv'){
+      ok=setErr('csvpath',v('csvpath')?'':'Enter the folder path, or choose Google Sheet.')&&ok;
+    }
+    if(name==='Slack' && radio('slack')==='yes'){
+      ok=setErr('channel',v('channel')?'':'Enter a channel name, or choose Email only.')&&ok;
+    }
+    if(name==='Tickets' && radio('tracker')!=='none'){
+      ok=setErr('tproj',v('tproj')?'':'Enter the project key or team.')&&ok;
+      ok=setErr('team',teamLines().length?'':'Add at least one line like "search: maya@acme.com".')&&ok;
+      ok=setErr('tdef',v('tdef')?'':'Name a triage owner so nothing goes unassigned.')&&ok;
+    }
+    if(name==='Delivery'){
+      var list=v('emails').split(/[,\s;]+/).filter(Boolean);
+      var bad=list.filter(function(e){return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)});
+      ok=setErr('emails',(!list.length && radio('slack')!=='yes')?'Add an email address, or turn on Slack in the previous step.':(bad.length?'Check this address: '+bad[0]:''))&&ok;
+    }
+    return ok;
+  }
+  function validateUpTo(target){
+    for(var k=0;k<target;k++){ if(!validate(k)){ go(k); return false; } }
+    return true;
+  }
+
+  function slug(t){ return t.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
+  function roleList(){ var r=v('roles').split(',').map(function(x){return x.trim()}).filter(Boolean); return r.length?r:['PM']; }
+  function fillRoles(){
+    [['rhigh',0],['rlow',-1]].forEach(function(pair){
+      var el=$(pair[0]), keep=el.value, list=roleList();
+      el.textContent='';
+      list.concat(['Unassigned (backlog)']).forEach(function(r,idx){
+        var o=document.createElement('option'); o.value=idx<list.length?slug(r):'none'; o.textContent=r; el.appendChild(o);
+      });
+      var has=[].some.call(el.options,function(o){return o.value===keep});
+      el.value=has?keep:(pair[1]===0?slug(list[0]):'none');
+    });
+  }
+  function teamLines(){
+    var out=[];
+    v('team').split(/\n+/).forEach(function(l){
+      var m=l.match(/^\s*([^:]+?)\s*:\s*(\S.*?)\s*$/); if(!m) return;
+      var hi=$('rhigh').value==='none'?slug(roleList()[0]):$('rhigh').value;
+      m[2].split(',').forEach(function(part){
+        var kv=part.split('='), role=kv.length>1?slug(kv[0]):hi, who=(kv.length>1?kv.slice(1).join('='):kv[0]).trim();
+        if(who) out.push('owner_'+slug(m[1])+'_'+role+': '+who);
+      });
+    });
+    return out;
+  }
+  function config(){
+    var ch=v('channel'); if(ch && ch.charAt(0)!=='#') ch='#'+ch;
+    var inp=radio('input'), slack=radio('slack');
+    var L=['# product-signal-triage config',
+      'company: '+v('company'),
+      'company_domain: '+cleanDomain(),
+      'company_lookup: '+radio('lookup'),
+      'company_verified: '+(picked?'yes':'no'),
+      'company_match: '+(picked?'wikidata:'+picked.id:''),
+      'product: '+v('product'),
+      'product_surfaces: '+v('surfaces'),
+      'high_signal_sources: '+v('sources'),
+      'scan_sources: '+srcs().join(', '),
+      'input_source: '+inp];
+    if(inp==='email'){ L.push('email_subject: '+v('subject'),'email_extra_terms: '+v('extra'),'email_sender: '+v('sender')); }
+    if(inp==='web-search'){ L.push('search_terms: '+v('terms')); }
+    L.push('storage: '+radio('storage'));
+    if(radio('storage')==='csv'){ L.push('storage_folder: '+v('csvpath')); }
+    else { L.push('drive_folder: '+(v('folder')||'Product Signal Triage'),'tracking_sheet_url: '+v('sheet')); }
+    L.push(
+      'slack_enabled: '+slack,
+      'slack_channel: '+(slack==='yes'?ch:''),
+      'email_recipients: '+v('emails').split(/[,\s;]+/).filter(Boolean).join(', '),
+      'instant_alert: '+radio('instant'),
+      'weekly_day: '+v('day'),
+      'weekly_time: '+v('time'),
+      'timezone: '+v('tz'),
+      'top_n: '+v('topn'),
+      'auto_send: no',
+      'rank_weight_high: '+v('wh'),
+      'rank_weight_low: 1',
+      'rank_bonus_recurring: '+v('brec'),
+      'rank_bonus_rising: '+v('brise'),
+      'rank_focus: '+v('focus'),
+      'rank_notes: '+v('notes').replace(/\s*\n\s*/g,' '),
+      'tracker: '+radio('tracker'));
+    if(radio('tracker')!=='none'){
+      L.push('tracker_project: '+v('tproj'),'ticket_scope: '+v('tmin'),'roles: '+roleList().map(slug).join(', '),'assign_high_role: '+$('rhigh').value,'assign_low_role: '+$('rlow').value,'auto_ticket: no');
+      L=L.concat(teamLines()); L.push('owner_default: '+v('tdef'));
+    }
+    return L.join('\n');
+  }
+  function scanPrompt(){
+    var d=cleanDomain();
+    var what={'bugs-and-requests':'bugs and feature requests','bugs-only':'bugs','requests-only':'feature requests'}[v('focus')];
+    return 'Use the product-signal-triage skill to run a first scan.\n'+
+      'Company: '+v('company')+(d?' ('+d+')':'')+'\n'+
+      'Product: '+(v('product')||'(pick the obvious one and tell me)')+'\n'+
+      'What to run: '+what+', last '+v('window')+' days\n'+
+      'Sources: '+srcs().join(', ')+'\n'+
+      'Follow the skill\'s First run steps: classify each mention with its rules and show me the product problems stack-ranked and broken down by source. Do not set anything up or send anything yet.';
+  }
+  function prompt(){ return 'I found the product signal scan useful. Use the product-signal-triage skill to make it recurring with this config. '+(picked?'The company was matched in the setup wizard; read it back to me. Then create':'First look up the company name and show me the matches to confirm. Then create')+' the folder, tracking log and config, log the first scan, check each connection, then offer to schedule the daily and weekly runs.\n\n'+config(); }
+
+  function pending(){
+    var p=[];
+    if(radio('input')==='email' && !$('c-mail').checked) p.push('connect your email');
+    if(radio('storage')==='csv'){ if(!$('c-fs').checked) p.push('give your assistant access to the folder'); }
+    else if(!$('c-drive').checked) p.push('connect Google Drive');
+    if(radio('tracker')!=='none' && !$('c-tracker').checked) p.push('connect '+(radio('tracker')==='jira'?'Jira':'Linear')+' (or use the ticket CSV)');
+    if(radio('slack')==='yes'){
+      if(!$('s1').checked) p.push('connect Slack');
+      if(!$('s3').checked) p.push('add the poster to the Slack channel');
+    }
+    var el=$('pending');
+    el.hidden=!p.length;
+    el.textContent=p.length?'Still to do before everything works: '+p.join(', ')+'. The assistant will tell you which checks fail.':'';
+  }
+
+  function go(n){
+    i=n; toggles();
+    cards.forEach(function(c,idx){c.hidden=idx!==i});
+    [].forEach.call(stepsEl.querySelectorAll('button'),function(b,idx){
+      b.className=idx===i?'on':(idx<i?'done':'');
+      if(idx===i) b.setAttribute('aria-current','step'); else b.removeAttribute('aria-current');
+    });
+    $('back').style.visibility=i===0?'hidden':'visible';
+    $('next').style.display=i===cards.length-1?'none':'';
+    if(i===cards.length-1){ $('out').textContent=prompt(); pending(); }
+    if(cards[i].getAttribute('data-step')==='First scan'){ $('scan').textContent=scanPrompt(); }
+    var h=cards[i].querySelector('h2'); h.setAttribute('tabindex','-1'); h.focus({preventScroll:true});
+    window.scrollTo(0,0);
+  }
+  $('next').addEventListener('click',function(){ if(validate(i)) go(i+1); });
+  $('back').addEventListener('click',function(){ go(i-1); });
+
+  $('copy').addEventListener('click',function(){
+    var text=prompt(), done=function(){ $('copied').textContent='Copied'; setTimeout(function(){$('copied').textContent=''},2000); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done,fallback);
+    } else fallback();
+    function fallback(){
+      var r=document.createRange(); r.selectNodeContents($('out'));
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      try{ document.execCommand('copy'); done(); }catch(e){ $('copied').textContent='Select the text and copy it'; }
+    }
+  });
+  $('copyscan').addEventListener('click',function(){
+    var done=function(){ $('copiedscan').textContent='Copied'; setTimeout(function(){$('copiedscan').textContent=''},2000); };
+    var fb=function(){ var r=document.createRange(); r.selectNodeContents($('scan')); var sel=window.getSelection(); sel.removeAllRanges(); sel.addRange(r); try{ document.execCommand('copy'); done(); }catch(e){ $('copiedscan').textContent='Select the text and copy it'; } };
+    if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(scanPrompt()).then(done,fb); else fb();
+  });
+  $('dl').addEventListener('click',function(){
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(new Blob([config()+'\n'],{type:'text/plain'}));
+    a.download='signal-triage-config.txt'; document.body.appendChild(a); a.click(); a.remove();
+  });
+
+  // ---- company lookup: Wikidata public API, no key or connector needed ----
+  var API='https://www.wikidata.org/w/api.php', picked=null, autoDomain='', timer=null, seq=0, items=[], active=-1;
+  var box=$('matches'), inp=$('company'), stat=$('match');
+  try{ var sp=JSON.parse(localStorage.getItem(KEY+'-pick')||'null'); if(sp && sp.label===v('company')){ picked=sp; showPicked(); } }catch(e){}
+  function wd(params){
+    var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k])}).join('&');
+    return fetch(API+'?origin=*&format=json&'+q).then(function(r){ if(!r.ok) throw new Error('http'); return r.json(); });
+  }
+  function close(){ box.hidden=true; inp.setAttribute('aria-expanded','false'); inp.removeAttribute('aria-activedescendant'); active=-1; }
+  function setStat(msg,ok){ stat.textContent=msg||''; stat.className='match'+(ok?' ok':''); }
+  function showPicked(){ setStat('Matched: '+picked.label+(picked.description?' ('+picked.description+')':''),true); }
+  function savePick(){ try{ localStorage.setItem(KEY+'-pick',JSON.stringify(picked)); }catch(e){} }
+  function render(){
+    box.textContent='';
+    items.forEach(function(it,idx){
+      var li=document.createElement('li'), b=document.createElement('b'), s=document.createElement('span');
+      li.id='m'+idx; li.setAttribute('role','option'); li.setAttribute('aria-selected','false');
+      b.textContent=it.label||it.id; s.textContent=it.description||'';
+      li.appendChild(b); li.appendChild(s);
+      li.addEventListener('mousedown',function(e){ e.preventDefault(); choose(idx); });
+      box.appendChild(li);
+    });
+    box.hidden=!items.length; inp.setAttribute('aria-expanded',items.length?'true':'false'); active=-1;
+  }
+  function mark(n){
+    if(!items.length) return;
+    active=(n+items.length)%items.length;
+    [].forEach.call(box.children,function(li,idx){ li.setAttribute('aria-selected',idx===active?'true':'false'); });
+    inp.setAttribute('aria-activedescendant','m'+active);
+    box.children[active].scrollIntoView({block:'nearest'});
+  }
+  function choose(idx){
+    var it=items[idx]; if(!it) return;
+    picked={id:it.id,label:it.label||'',description:it.description||''};
+    inp.value=picked.label; close(); showPicked(); setErr('company',''); savePick(); save(); peek();
+    wd({action:'wbgetentities',ids:it.id,props:'claims'}).then(function(d){
+      var c=(((d.entities||{})[it.id]||{}).claims||{}).P856||[], url='';
+      for(var k=0;k<c.length;k++){ var val=((c[k].mainsnak||{}).datavalue||{}).value; if(val){ url=val; break; } }
+      if(url && (!v('domain') || v('domain')===autoDomain)){
+        $('domain').value=url; autoDomain=cleanDomain(); $('domain').value=autoDomain; save(); peek();
+      }
+    }).catch(function(){});
+  }
+  function search(){
+    var term=v('company'), mine=++seq;
+    if(term.length<2){ items=[]; render(); setStat(''); return; }
+    wd({action:'wbsearchentities',search:term,language:'en',uselang:'en',type:'item',limit:6}).then(function(d){
+      if(mine!==seq) return;
+      items=(d.search||[]);
+      render();
+      if(!items.length) setStat('No match found. Keep your spelling and add the website; the assistant will double-check during setup.');
+      else setStat('Pick your company from the list to lock in the exact name.');
+    }).catch(function(){
+      if(mine!==seq) return;
+      items=[]; render();
+      setStat('Live lookup is unavailable here. Type the name and website; the assistant will check it during setup.');
+    });
+  }
+  inp.addEventListener('input',function(){
+    picked=null; savePick(); setErr('company',''); clearTimeout(timer); timer=setTimeout(search,250);
+  });
+  inp.addEventListener('keydown',function(e){
+    if(e.key==='ArrowDown'){ e.preventDefault(); if(box.hidden) search(); else mark(active+1); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); mark(active-1); }
+    else if(e.key==='Enter' && !box.hidden && active>=0){ e.preventDefault(); choose(active); }
+    else if(e.key==='Escape'){ close(); }
+  });
+  inp.addEventListener('blur',function(){ setTimeout(close,120); });
+
+  fillRoles();
+  peek();
+  go(0);
+})();
+</script>
+</body>
+</html>
